@@ -2,8 +2,8 @@
 Contributors: ivanusto
 Tags: upload, files, rename, special characters, seo
 Requires at least: 5.0
-Tested up to: 7.1
-Stable tag: 1.3.0
+Tested up to: 7.2
+Stable tag: 1.3.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -33,7 +33,7 @@ Smart File Renamer is a WordPress plugin that automatically sanitizes uploaded f
 * Media-heavy websites requiring consistent slug-style naming
 * Educational institutions and international businesses
 
-This plugin's functionality is also integrated into Omni Webmaster & SEO Suite, an all-in-one webmaster toolkit by the same author available on WordPress.org: https://wordpress.org/plugins/omni-webmaster-seo-suite/ — do not run both at once; the suite automatically yields to this standalone plugin to avoid renaming files twice.
+This plugin's functionality is also integrated into Omni Webmaster & SEO Suite, an all-in-one webmaster toolkit by the same author available on WordPress.org: https://wordpress.org/plugins/omni-webmaster-seo-suite/. Do not run both at once; the suite automatically yields to this standalone plugin to avoid renaming files twice.
 
 == Installation ==
 
@@ -73,12 +73,15 @@ You can enable or disable the date prefix. Additional format options may be adde
 
 == Changelog ==
 
+= 1.3.1 =
+* Tested against WordPress 7.2. In 7.2 the media library grid, the Add New Media File page and every media modal also upload through the REST create, sideload and finalize steps. Renaming was checked on all of them, with and without client-side processing: the date prefix is applied once and sub-sizes keep the stored base name.
+
 = 1.3.0 =
-* New: **Time-Based File Names** option. Every uploaded file is stored as its upload time, `2026-09-04-153012.jpg`, whatever it was called before. The previous rules only produced a timestamp when sanitization emptied the name completely, so a set of CJK uploads came out inconsistent — `今日快訊.jpg` became `file-1757000000.jpg` while `今日快訊2026.jpg` became `2026.jpg`. The time is read in the site's own time zone, so a file uploaded at 00:30 in Taipei carries that day's date rather than the UTC day before it. Off by default; the option sits above the date prefix under Settings → File Renamer.
-* The media library title still holds the name the file was uploaded under, so files stay searchable by their original name even when nothing of it survives in the file name. WordPress already does this in both upload paths — `media_handle_upload()` reads `$_FILES` before the renaming filter runs, and the REST controller keeps the submitted name — and the plugin now also covers the fallback in `WP_REST_Attachments_Controller::create_item()` that titles an attachment after the stored file. A title typed by a person, or read out of the image's IPTC metadata, is never touched.
+* New: **Time-Based File Names** option. Every uploaded file is stored as its upload time, `2026-09-04-153012.jpg`, whatever it was called before. The previous rules only produced a timestamp when sanitization emptied the name completely, so a set of CJK uploads came out inconsistent: `今日快訊.jpg` became `file-1757000000.jpg` while `今日快訊2026.jpg` became `2026.jpg`. The time is read in the site's own time zone, so a file uploaded at 00:30 in Taipei carries that day's date rather than the UTC day before it. Off by default; the option sits above the date prefix under Settings → File Renamer.
+* The media library title still holds the name the file was uploaded under, so files stay searchable by their original name even when nothing of it survives in the file name. WordPress already does this in both upload paths (`media_handle_upload()` reads `$_FILES` before the renaming filter runs, and the REST controller keeps the submitted name), and the plugin now also covers the fallback in `WP_REST_Attachments_Controller::create_item()` that titles an attachment after the stored file. A title typed by a person, or read out of the image's IPTC metadata, is never touched.
 * Fixed: the settings page was always in English, whatever language the site ran in. The plugin declared a text domain but shipped no translations and never called `load_plugin_textdomain()`; WordPress loads translations by itself only for plugins hosted on translate.wordpress.org, which this one is not. A Traditional Chinese (zh_TW) translation is now bundled in `/languages` and loaded on `init`.
 * The date prefix option now carries the same kind of explanatory text as the time-based naming option, including a note that it is ignored while time-based names are on.
-* Fixed: the date prefix used the UTC date, so on a site ahead of UTC every upload made before the offset — 00:00 to 08:00 in Taipei — was stamped with the previous day. It now reads the site's own time zone through `current_time()`, like the time-based naming option.
+* Fixed: the date prefix used the UTC date, so on a site ahead of UTC every upload made before the offset (00:00 to 08:00 in Taipei) was stamped with the previous day. It now reads the site's own time zone through `current_time()`, like the time-based naming option.
 
 = 1.2.3 =
 * Fixed: WordPress 7.1 renamed every sub-size twice. Its client-side media processing generates sub-sizes in the browser and posts them back one at a time to `/wp/v2/media/{id}/sideload`, along with companion files such as the HEIC original of a converted photo or the video an animated GIF becomes. Those go through the same upload prefilter as a normal upload, but the name the browser sends is already derived from the stored base name, so the date prefix was applied a second time: `photo-150x150.jpg` was stored as `2026-08-20-2026-08-20-photo-150x150-1.jpg`. The trailing `-1` came with it, because a name that no longer begins with the attachment's base name stops core's `filter_wp_unique_filename()` from stripping the collision suffix. Sideloaded files are now left alone.
@@ -86,7 +89,7 @@ You can enable or disable the date prefix. Additional format options may be adde
 * Tested against WordPress 7.1.
 
 = 1.2.2 =
-* Fixed: renaming was hooked to the global `sanitize_file_name` filter, which WordPress, themes, and plugins run over every string they treat as a file name — not just uploads. Generated cache files came back altered (underscores turned into hyphens, non-Latin characters stripped entirely), so any code that writes a file under one name and reads it back under another silently failed. On one site this surfaced as the theme's header and main menu rendering nothing at all.
+* Fixed: renaming was hooked to the global `sanitize_file_name` filter, which WordPress, themes, and plugins run over every string they treat as a file name, not just uploads. Generated cache files came back altered (underscores turned into hyphens, non-Latin characters stripped entirely), so any code that writes a file under one name and reads it back under another silently failed. On one site this surfaced as the theme's header and main menu rendering nothing at all.
 * Renaming now runs on `wp_handle_upload_prefilter` and `wp_handle_sideload_prefilter`, so only files that are genuinely being uploaded or sideloaded are touched. The renaming rules and the date prefix option are unchanged.
 
 = 1.2.1 =

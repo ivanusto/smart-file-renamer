@@ -3,7 +3,7 @@
  * Plugin Name: Smart File Renamer
  * Plugin URI: https://github.com/ivanusto/smart-file-renamer
  * Description: Automatically renames files with accents and special characters during upload for better SEO.
- * Version: 1.3.0
+ * Version: 1.3.1
  * Author: Ivan Lin
  * Author URI: https://github.com/ivanusto
  * License: GPLv2 or later
